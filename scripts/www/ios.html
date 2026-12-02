@@ -1,0 +1,290 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,minimum-scale=1.0,maximum-scale=1.0,user-scalable=no,viewport-fit=cover">
+  <meta name="format-detection" content="telephone=no">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="wap-font-scale" content="no">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="referrer" content="no-referrer">
+  <title>···加载中···</title>
+  <style>
+    html {
+      width: 100%;
+      height: 100%;
+      height: 100dvh;
+      height: 100lvh;
+      height: -webkit-fill-available;
+      background: #edf3fa;
+    }
+
+    html, body, #Zl, #eOYyAv {
+      margin: 0;
+      padding: 0;
+      border: 0;
+      overflow: hidden;
+      overscroll-behavior: none;
+    }
+
+    body {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      width: 100%;
+      height: 100%;
+      height: 100dvh;
+      height: 100lvh;
+      height: -webkit-fill-available;
+      background: #edf3fa;
+      -webkit-tap-highlight-color: transparent;
+      -webkit-touch-callout: none;
+      -webkit-appearance: none;
+    }
+
+    /* 不用 bottom:0 写死高度，由 JS 按全屏可视高度赋值，避免底部留白 */
+    #Zl, #eOYyAv {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      display: block;
+      background: #edf3fa;
+    }
+
+    @media (display-mode: standalone) {
+      html, body, #Zl, #eOYyAv {
+        height: 100lvh;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div id="Zl">
+    <iframe
+      id="eOYyAv"
+      title="应用"
+      frameborder="0"
+      allow="fullscreen"
+      scrolling="no"
+    ></iframe>
+  </div>
+  <script>
+    (function () {
+      var iframe = document.getElementById('eOYyAv')
+      var root = document.getElementById('Zl')
+      var appliedH = 0
+      var childH = 0
+      var started = false
+
+      function isStandalone() {
+        if (window.navigator.standalone === true) return true
+        try {
+          return window.matchMedia('(display-mode: standalone)').matches
+        } catch (e) {
+          return false
+        }
+      }
+
+      function readSafeAreaInset(edge) {
+        var probe = document.createElement('div')
+        probe.setAttribute('aria-hidden', 'true')
+        var pad = edge === 'top' ? 'padding-top' : 'padding-bottom'
+        probe.style.cssText =
+          'position:fixed;left:0;right:0;' + (edge === 'top' ? 'top:0;' : 'bottom:0;') +
+          'height:0;' +
+          pad + ':constant(safe-area-inset-' + edge + ');' +
+          pad + ':env(safe-area-inset-' + edge + ');' +
+          'visibility:hidden;pointer-events:none;'
+        document.body.appendChild(probe)
+        var value = parseFloat(window.getComputedStyle(probe)[edge === 'top' ? 'paddingTop' : 'paddingBottom']) || 0
+        document.body.removeChild(probe)
+        if (value > 0) return value
+
+        var w = Math.min(window.screen.width, window.screen.height)
+        var h = Math.max(window.screen.width, window.screen.height)
+        if (w >= 375 && h >= 812) return edge === 'top' ? 47 : 34
+        return 0
+      }
+
+      function readSafeAreaBottom() {
+        return readSafeAreaInset('bottom')
+      }
+
+      function readSafeAreaTop() {
+        return readSafeAreaInset('top')
+      }
+
+      function isKeyboardOpen() {
+        var innerH = window.innerHeight || document.documentElement.clientHeight || 0
+        var vv = window.visualViewport
+        var visualH = vv && vv.height ? vv.height : innerH
+        var offsetTop = vv && vv.offsetTop ? vv.offsetTop : 0
+        // 键盘弹起时可视区域明显变矮，或整页被上推
+        return innerH - visualH > 100 || offsetTop > 40
+      }
+
+      // 书签独立模式 innerHeight 常比物理屏矮一截，补上后才是真全屏
+      // 键盘弹起时绝不能改矮，否则 --app-height 被压扁，输入框会被顶飞
+      function shellHeight() {
+        var innerH = window.innerHeight || document.documentElement.clientHeight || 0
+        var innerW = window.innerWidth || document.documentElement.clientWidth || 0
+        var vv = window.visualViewport
+        var visualH = vv && vv.height ? vv.height : innerH
+
+        if (isKeyboardOpen()) {
+          return appliedH > 0 ? appliedH : Math.round(Math.max(innerH, visualH))
+        }
+
+        var h = Math.max(innerH, visualH)
+        if (isStandalone() && innerW > 0 && h >= innerW) {
+          var screenH = (window.screen && window.screen.height) || 0
+          if (screenH > h && screenH - h <= 160) h = screenH
+        }
+        return Math.round(h)
+      }
+
+      function setImp(el, name, value) {
+        if (!el) return
+        if (el.style.getPropertyValue(name) === value && el.style.getPropertyPriority(name) === 'important') return
+        el.style.setProperty(name, value, 'important')
+      }
+
+      function syncChild() {
+        if (!appliedH || !iframe.getAttribute('src')) return
+        var doc
+        try {
+          doc = iframe.contentDocument
+        } catch (e) {
+          return
+        }
+        if (!doc || !doc.head) return
+        doc.documentElement.setAttribute('data-ios-shell', '1')
+        var style = doc.getElementById('ios-shell-viewport')
+        if (childH !== appliedH || !style) {
+          childH = appliedH
+          if (!style) {
+            style = doc.createElement('style')
+            style.id = 'ios-shell-viewport'
+            doc.head.appendChild(style)
+          }
+          var sab = readSafeAreaBottom()
+          var sat = readSafeAreaTop()
+          style.textContent =
+            ':root{--app-height:' + appliedH + 'px !important;' +
+            '--shell-safe-bottom:' + sab + 'px !important;' +
+            '--shell-safe-top:' + sat + 'px !important;}' +
+            'html,body,#app,uni-app,uni-page,uni-page-wrapper,uni-page-body{' +
+            'height:var(--app-height,100%) !important;min-height:var(--app-height,100%) !important;' +
+            'max-height:var(--app-height,100%) !important;overflow-x:hidden !important;' +
+            'overflow-y:auto !important;-webkit-overflow-scrolling:touch !important;}' +
+            '.auth-page--register,.auth-page--login{height:auto !important;min-height:100% !important;' +
+            'max-height:none !important;overflow:visible !important;}'
+        }
+        syncViewportVars(doc)
+      }
+
+      // 键盘弹起时壳高度不变，但要把父页真实可视区同步给子页；收起时务必清掉 inset
+      function syncViewportVars(doc) {
+        if (!doc) {
+          try {
+            doc = iframe.contentDocument
+          } catch (e) {
+            return
+          }
+        }
+        if (!doc || !doc.documentElement) return
+        var vv = window.visualViewport
+        var layoutH = appliedH || window.innerHeight || 0
+        var keyboard = isKeyboardOpen()
+        var h = keyboard
+          ? Math.round((vv && vv.height) || layoutH)
+          : layoutH
+        var top = keyboard ? Math.max(0, Math.round((vv && vv.offsetTop) || 0)) : 0
+        var inset = keyboard ? Math.max(0, layoutH - h - top) : 0
+        var rootEl = doc.documentElement
+        rootEl.style.setProperty('--vv-height', h + 'px')
+        rootEl.style.setProperty('--vv-offset-top', top + 'px')
+        rootEl.style.setProperty('--keyboard-inset', inset + 'px')
+        try {
+          doc.dispatchEvent(new CustomEvent('ios-shell-vv', {
+            detail: { height: h, offsetTop: top, keyboardInset: inset }
+          }))
+        } catch (e) {}
+      }
+
+      function fitShell() {
+        // 键盘期间：壳高度保持，只同步可视区变量，避免输入框被挡住
+        if (isKeyboardOpen() && appliedH > 0) {
+          syncViewportVars()
+          return
+        }
+
+        var h = shellHeight()
+        if (h <= 0) return
+        if (h === appliedH) {
+          syncChild()
+          return
+        }
+        appliedH = h
+        childH = 0
+        var px = h + 'px'
+        setImp(document.documentElement, 'height', px)
+        setImp(document.body, 'height', px)
+        setImp(root, 'height', px)
+        setImp(iframe, 'height', px)
+        syncChild()
+      }
+
+      function buildAppUrl() {
+        var sab = readSafeAreaBottom()
+        var sat = readSafeAreaTop()
+        var url = new URL('/', location.href)
+        var src = location.search || ''
+        if (src) {
+          var incoming = new URLSearchParams(src)
+          incoming.forEach(function (value, key) {
+            url.searchParams.set(key, value)
+          })
+        }
+        url.searchParams.set('ios_shell', '1')
+        url.searchParams.set('sab', String(sab))
+        url.searchParams.set('sat', String(sat))
+        url.hash = location.hash || ''
+        return url.pathname + url.search + url.hash
+      }
+
+      function start() {
+        if (started) return
+        started = true
+        fitShell()
+        iframe.addEventListener('load', function () {
+          childH = 0
+          fitShell()
+          setTimeout(fitShell, 50)
+          setTimeout(fitShell, 300)
+        })
+        iframe.src = buildAppUrl()
+        window.addEventListener('resize', fitShell)
+        window.addEventListener('orientationchange', function () {
+          setTimeout(fitShell, 50)
+          setTimeout(fitShell, 300)
+        })
+        if (window.visualViewport) {
+          window.visualViewport.addEventListener('resize', fitShell)
+          window.visualViewport.addEventListener('scroll', fitShell)
+        }
+      }
+
+      if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', start)
+      } else {
+        start()
+      }
+    })()
+  </script>
+</body>
+</html>
