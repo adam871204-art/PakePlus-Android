@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <link rel="stylesheet" href="./assets/uni.e6f42642.css">
+
+    <meta charset="UTF-8"/>
+    <!-- Safari 底部地址栏 / 顶部工具栏底色，与 body #0c121e 一致 -->
+    <meta name="theme-color" content="#0c121e" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+    <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;700&family=Roboto:wght@400;700&display=swap" rel="stylesheet">
+    <script>
+        var coverSupport = 'CSS' in window && typeof CSS.supports === 'function' && (CSS.supports('top: env(a)') ||
+            CSS.supports('top: constant(a)'))
+        document.write(
+            '<meta name="viewport" content="width=device-width, user-scalable=no, initial-scale=1.0, maximum-scale=1.0, minimum-scale=1.0' +
+            (coverSupport ? ', viewport-fit=cover' : '') + '" />')
+    </script>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@4.3.1/dist/css/bootstrap.min.css"
+          asp-fallback-href="~/lib/bootstrap/dist/css/bootstrap.min.css" asp-fallback-test-class="sr-only"
+          asp-fallback-test-property="position" asp-fallback-test-value="absolute"
+          integrity="sha256-YLGeXaapI0/5IgZopewRJcFXomhRMlYYjugPLSyNjTY=" crossorigin="anonymous"/>
+    <script>
+        var coverSupport = 'CSS' in window && typeof CSS.supports === 'function' && (CSS.supports('top: env(a)') ||
+            CSS.supports('top: constant(a)'))
+        document.write(
+            '<meta name="viewport" content="width=device-width, user-scalable=no, initial-scale=1.0, maximum-scale=1.0, minimum-scale=1.0' +
+            (coverSupport ? ', viewport-fit=cover' : '') + '" />')
+    </script>
+
+    <script src="https://cdn.jsdelivr.net/npm/jquery@3.4.1/dist/jquery.min.js"
+            asp-fallback-src="~/lib/jquery/dist/jquery.min.js" asp-fallback-test="window.jQuery"
+            integrity="sha256-CSXorXvZcTkaix6Yvo6HppcZGetbYMGWSFlBw8HfCJo=" crossorigin="anonymous">
+    </script>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@4.3.1/dist/js/bootstrap.bundle.min.js"
+            asp-fallback-src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"
+            asp-fallback-test="window.jQuery && window.jQuery.fn && window.jQuery.fn.modal"
+            integrity="sha256-fzFFyH01cBVPYzl16KT40wqjhgPtq6FFUB6ckN2+GGw=" crossorigin="anonymous">
+    </script>
+    <script>
+        //web端接受
+        window.addEventListener("message", function(event){
+            console.log(event.data);
+            if(event.data.Key == "Register")
+            {
+                console.log("注册事件");
+                fbq('track', 'CompleteRegistration');
+            }
+            else if(event.data.Key == "Purchase")
+            {
+                console.log("充值事件");
+                fbq('track', 'Purchase', {value:event.data.money, currency:'INR'});
+            }
+        }, false);
+
+        function getQueryParam(param) {
+            const urlParams = new URLSearchParams(window.location.search);
+            return urlParams.get(param);
+        }
+
+        // 提取 fbclid
+        const fbclid = getQueryParam('fbclid');
+
+        if (fbclid) {
+            console.log('Captured fbclid:', fbclid);
+            // 存储到本地存储，以便后续使用
+            localStorage.setItem('fbclid', fbclid);
+        }
+    </script>
+    <link rel="icon" type="image/jpeg" href="/static/app-logo.jpg" />
+    <title>世贸 IM</title>
+    <!--preload-links-->
+    <!--app-context-->
+  <script type="module" crossorigin src="./assets/index.247a451b.js"></script>
+  <link rel="stylesheet" href="./assets/index.ec0b2d91.css">
+</head>
+<body>
+<div id="app"><!--app-html--></div>
+
+</body>
+</html>
