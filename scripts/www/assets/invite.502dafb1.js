@@ -1,0 +1,1 @@
+function n(n){const o=String(n||"").trim(),i="undefined"!=typeof window&&(null==(e=window.location)?void 0:e.origin)?String(window.location.origin).replace(/\/$/,""):"";var e;return o&&i?`${i}/pages/b-login/register?intecode=${encodeURIComponent(o)}`:""}export{n as b};
