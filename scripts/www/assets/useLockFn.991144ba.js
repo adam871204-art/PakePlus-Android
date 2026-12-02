@@ -1,0 +1,1 @@
+import{r as c}from"./index.247a451b.js";function n(n,o={}){const t=!1!==o.unlockOnSuccess,a=c(!1),r=()=>{a.value=!1};return{isLock:a,lockFn:async(...c)=>{if(!a.value){a.value=!0;try{const o=await n(...c);return t&&r(),o}catch(o){throw r(),o}}},unlock:r}}export{n as u};
