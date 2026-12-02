@@ -1,0 +1,1 @@
+function e(e,t,a="environment"){/iPhone|iPad|iPod/i.test(navigator.userAgent||"")?e.setAttribute("capture",a):e.setAttribute("capture","video"===t?"camcorder":"camera")}const t="image/*",a="image/*",i="video/*";export{t as I,i as V,a,e as b};
