@@ -1,0 +1,1 @@
+import{d as a,o as d,aN as e,e as n,f as s,k as r}from"./index.247a451b.js";const t=a({__name:"add",setup:a=>(d(((a={})=>{const d=a.friendId?`?friendId=${encodeURIComponent(String(a.friendId))}`:"";e({url:`/pages/im/chat/add-friend${d}`})})),(a,d)=>{const e=r;return n(),s(e)})});export{t as default};
